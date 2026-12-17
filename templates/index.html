@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pantry Cleaner — Smart Kitchen Inventory & Recipe Matcher</title>
+  
+  <!-- Tailwind CSS for sleek styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom CSS link -->
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm font-black text-xl">
+          🥗
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight text-slate-900">Pantry<span class="text-emerald-600">Cleaner</span></span>
+          <span class="text-xs ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Smart Shelf-Life</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center space-x-3">
+        <button onclick="openModal()" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Pantry Item
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Dashboard -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+    
+    <!-- Top KPI Stats Section -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Items Stocked</p>
+        <h3 id="statTotalItems" class="text-3xl font-extrabold text-slate-900 mt-2">0</h3>
+        <p class="text-xs text-slate-400 mt-1">Across all kitchen racks</p>
+      </div>
+
+      <div class="bg-amber-50/60 p-5 rounded-2xl border border-amber-200/80 shadow-xs">
+        <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Expiring Soon (≤ 3 Days)</p>
+        <h3 id="statExpiringSoon" class="text-3xl font-extrabold text-amber-800 mt-2">0</h3>
+        <p class="text-xs text-amber-600 mt-1">Needs attention</p>
+      </div>
+
+      <div class="bg-rose-50/60 p-5 rounded-2xl border border-rose-200/80 shadow-xs">
+        <p class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Expired Items</p>
+        <h3 id="statExpired" class="text-3xl font-extrabold text-rose-800 mt-2">0</h3>
+        <p class="text-xs text-rose-600 mt-1">Ready to discard</p>
+      </div>
+
+      <div class="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-200/80 shadow-xs">
+        <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Cookable Recipes</p>
+        <h3 id="statRecipes" class="text-3xl font-extrabold text-emerald-800 mt-2">0</h3>
+        <p class="text-xs text-emerald-600 mt-1">Matched with inventory</p>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Split: Inventory on Left, Recipes on Right -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Pantry Inventory (7 cols) -->
+      <div class="lg:col-span-7 space-y-4">
+        
+        <!-- Filter and Search Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Current Pantry Items</h2>
+            <p class="text-xs text-slate-500">Track shelf placement and expiration date</p>
+          </div>
+
+          <!-- Location Filter Dropdown -->
+          <div class="flex items-center space-x-2">
+            <label for="locationFilter" class="text-xs font-medium text-slate-600">Location:</label>
+            <select id="locationFilter" onchange="filterByLocation()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              <option value="All">All Storage</option>
+              <option value="Refrigerator">Refrigerator</option>
+              <option value="Kitchen Cabinet">Kitchen Cabinet</option>
+              <option value="Deep Freezer">Deep Freezer</option>
+              <option value="Spice Rack">Spice Rack</option>
+              <option value="Countertop">Countertop</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Inventory List Container (Dynamically Populated by app.js) -->
+        <div id="pantryList" class="space-y-3">
+          <div class="text-center py-12 text-slate-400">Loading pantry inventory...</div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Smart Recipe Matcher (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <div class="bg-gradient-to-br from-emerald-900 to-slate-900 text-white p-5 rounded-2xl shadow-md">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">✨ "Clean My Pantry" Matches</h2>
+            <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">Smart Prioritization</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">Dishes ranked by using up ingredients that are expiring first.</p>
+        </div>
+
+        <!-- Recipe Cards Container (Dynamically Populated by app.js) -->
+        <div id="recipeList" class="space-y-4">
+          <div class="text-center py-12 text-slate-400">Scanning recipes against your pantry...</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Add Item Modal -->
+  <div id="addItemModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add New Pantry Item</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <form id="addItemForm" onsubmit="handleAddItem(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name</label>
+          <input type="text" id="itemName" required placeholder="e.g., Paneer, Curd, Brown Bread" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="itemCategory" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white outline-none">
+              <option value="Dairy">Dairy</option>
+              <option value="Produce">Produce / Veggies</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Grains">Grains & Pulses</option>
+              <option value="Condiments">Condiments & Spices</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity & Unit</label>
+            <div class="flex space-x-1">
+              <input type="number" id="itemQuantity" step="0.1" required placeholder="200" class="w-1/2 text-sm border border-slate-300 rounded-lg px-2 py-2 outline-none">
+              <select id="itemUnit" class="w-1/2 text-sm border border-slate-300 rounded-lg px-1 py-2 bg-white outline-none">
+                <option value="g">g</option>
+                <option value="kg">kg</option>
+                <option value="ml">ml</option>
+                <option value="packets">pkts</option>
+                <option value="pcs">pcs</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location & Shelf Details -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Storage Location</label>
+            <select id="itemLocation" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white outline-none">
+              <option value="Refrigerator">Refrigerator</option>
+              <option value="Kitchen Cabinet">Kitchen Cabinet</option>
+              <option value="Deep Freezer">Deep Freezer</option>
+              <option value="Spice Rack">Spice Rack</option>
+              <option value="Countertop">Countertop</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Shelf / Section</label>
+            <input type="text" id="itemShelf" required placeholder="e.g., Top Shelf, Door Rack" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date</label>
+          <input type="date" id="itemExpiry" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 outline-none">
+        </div>
+
+        <div class="pt-2 flex items-center justify-end space-x-3">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm">Save to Pantry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- External JS file -->
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
